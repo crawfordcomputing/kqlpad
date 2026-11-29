@@ -22,16 +22,12 @@
             <Setter Property="Width" Value="9"/>
             <Setter Property="Height" Value="9"/>
             <Setter Property="Margin" Value="0,0,10,0"/>
-            <Setter Property="Fill" Value="{StaticResource GreenBrush}"/>
-            <Setter Property="Effect">
-                <Setter.Value><DropShadowEffect Color="#39FF88" BlurRadius="10" ShadowDepth="0" Opacity="0.9"/></Setter.Value>
-            </Setter>
+            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
+            <Setter Property="Effect" Value="{DynamicResource GlowSuccess}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsRunning}" Value="True">
-                    <Setter Property="Fill" Value="{StaticResource MagentaBrush}"/>
-                    <Setter Property="Effect">
-                        <Setter.Value><DropShadowEffect Color="#FF2E97" BlurRadius="12" ShadowDepth="0" Opacity="1"/></Setter.Value>
-                    </Setter>
+                    <Setter Property="Fill" Value="{DynamicResource PrimaryBrush}"/>
+                    <Setter Property="Effect" Value="{DynamicResource GlowPrimaryStrong}"/>
                     <DataTrigger.EnterActions>
                         <BeginStoryboard x:Name="Pulse">
                             <Storyboard RepeatBehavior="Forever" AutoReverse="True">
@@ -56,18 +52,15 @@
         </Grid.RowDefinitions>
 
         <!-- ============ HEADER ============ -->
-        <Border Grid.Row="0" Background="#D00A0A18" Padding="18,10">
+        <Border Grid.Row="0" Background="{DynamicResource HeaderBgBrush}" Padding="18,10">
             <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,34,0">
-                    <TextBlock Text="KQL//PAD" FontSize="24" FontWeight="Bold" Foreground="{StaticResource AccentGradientBrush}">
-                        <TextBlock.Effect>
-                            <DropShadowEffect Color="#FF2E97" BlurRadius="18" ShadowDepth="0" Opacity="0.75"/>
-                        </TextBlock.Effect>
-                    </TextBlock>
-                    <TextBlock Text="LOG ANALYTICS QUERY CONSOLE" FontSize="10" Foreground="{StaticResource TextDimBrush}"/>
+                    <TextBlock Text="KQL//PAD" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentGradientBrush}" Effect="{DynamicResource GlowTitle}"/>
+                    <TextBlock Text="LOG ANALYTICS QUERY CONSOLE" FontSize="10" Foreground="{DynamicResource TextDimBrush}"/>
                 </StackPanel>
 
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource GhostButton}" Content="THEME" Click="Theme_Click" ToolTip="Change colours and backdrop"/>
                     <Button Style="{StaticResource GhostButton}" Content="CLIENTS" Click="ManageClients_Click"/>
                     <Button Style="{StaticResource GhostButton}" Content="LIBRARY FOLDER" Click="OpenLibraryFolder_Click"/>
                     <Button Style="{StaticResource GhostButton}" Content="RESTORE STARTERS" Click="RestoreStarters_Click" Margin="0"/>
@@ -84,11 +77,11 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     <TextBlock Text="{Binding ProfileSummary}" VerticalAlignment="Center" Margin="14,0,0,0"
-                               Foreground="{StaticResource TextDimBrush}" FontSize="12"/>
+                               Foreground="{DynamicResource TextDimBrush}" FontSize="12"/>
                 </StackPanel>
             </DockPanel>
         </Border>
-        <Rectangle Grid.Row="1" Fill="{StaticResource AccentGradientBrush}"/>
+        <Rectangle Grid.Row="1" Fill="{DynamicResource AccentGradientBrush}"/>
 
         <!-- ============ BODY ============ -->
         <Grid Grid.Row="2" Margin="14,14,14,10">
@@ -106,7 +99,7 @@
                         <TextBox x:Name="SearchBox" Padding="26,6,8,6"
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="Search names, descriptions, tags and KQL"/>
-                        <TextBlock Text="&gt;" Foreground="{StaticResource MagentaBrush}" FontWeight="Bold"
+                        <TextBlock Text="&gt;" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold"
                                    VerticalAlignment="Center" Margin="10,0,0,1" IsHitTestVisible="False"/>
                     </Grid>
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,10,0,0">
@@ -122,7 +115,7 @@
                         </TreeView.ItemContainerStyle>
                         <TreeView.Resources>
                             <HierarchicalDataTemplate DataType="{x:Type vm:CategoryVM}" ItemsSource="{Binding Items}">
-                                <TextBlock Text="{Binding Header}" FontWeight="Bold" Foreground="{StaticResource CyanBrush}" Padding="0,3">
+                                <TextBlock Text="{Binding Header}" FontWeight="Bold" Foreground="{DynamicResource SecondaryBrush}" Padding="0,3">
                                     <TextBlock.ContextMenu>
                                         <ContextMenu>
                                             <MenuItem Header="New query in this category" Click="CatNewQuery_Click"/>
@@ -134,7 +127,7 @@
                             </HierarchicalDataTemplate>
                             <DataTemplate DataType="{x:Type vm:QueryItemVM}">
                                 <TextBlock Padding="0,3" ToolTip="{Binding Description}" TextTrimming="CharacterEllipsis">
-                                    <Run Text="&#8250; " Foreground="{StaticResource MagentaBrush}" FontWeight="Bold"/><Run Text="{Binding Name, Mode=OneWay}"/>
+                                    <Run Text="&#8250; " Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold"/><Run Text="{Binding Name, Mode=OneWay}"/>
                                     <TextBlock.ContextMenu>
                                         <ContextMenu>
                                             <MenuItem Header="Edit..." Click="ItemEdit_Click"/>
@@ -155,18 +148,14 @@
             <Grid Grid.Column="2">
                 <!-- empty state -->
                 <Grid Style="{StaticResource EmptyState}">
-                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" Background="#B0070712" ClipToBounds="True">
+                    <Border BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" Background="{DynamicResource EmptyBgBrush}" ClipToBounds="True">
                         <Grid>
                             <views:RetroBackdrop/>
                             <StackPanel VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,46,0,0">
                                 <TextBlock Text="KQL//PAD" FontSize="56" FontWeight="Bold" HorizontalAlignment="Center"
-                                           Foreground="{StaticResource AccentGradientBrush}">
-                                    <TextBlock.Effect>
-                                        <DropShadowEffect Color="#FF2E97" BlurRadius="26" ShadowDepth="0" Opacity="0.85"/>
-                                    </TextBlock.Effect>
-                                </TextBlock>
+                                           Foreground="{DynamicResource AccentGradientBrush}" Effect="{DynamicResource GlowTitleLarge}"/>
                                 <TextBlock Text="SELECT A QUERY FROM THE LIBRARY" HorizontalAlignment="Center"
-                                           Foreground="{StaticResource CyanBrush}" FontSize="13" Margin="0,6,0,0"/>
+                                           Foreground="{DynamicResource SecondaryBrush}" FontSize="13" Margin="0,6,0,0"/>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -191,12 +180,8 @@
                         </StackPanel>
                         <StackPanel>
                             <TextBlock Text="{Binding SelectedItem.Name}" FontSize="21" FontWeight="Bold" TextWrapping="Wrap"
-                                       Foreground="White">
-                                <TextBlock.Effect>
-                                    <DropShadowEffect Color="#00F0FF" BlurRadius="14" ShadowDepth="0" Opacity="0.45"/>
-                                </TextBlock.Effect>
-                            </TextBlock>
-                            <TextBlock Text="{Binding SelectedItem.Description}" Foreground="{StaticResource TextDimBrush}"
+                                       Foreground="{DynamicResource HeadingBrush}" Effect="{DynamicResource GlowHeading}"/>
+                            <TextBlock Text="{Binding SelectedItem.Description}" Foreground="{DynamicResource TextDimBrush}"
                                        TextWrapping="Wrap" Margin="0,3,0,0"/>
                         </StackPanel>
                     </DockPanel>
@@ -223,8 +208,8 @@
                                                 <ColumnDefinition Width="*"/>
                                             </Grid.ColumnDefinitions>
                                             <TextBlock VerticalAlignment="Center" Margin="0,0,14,0">
-                                                <Run Text="$" Foreground="{StaticResource MagentaBrush}" FontWeight="Bold"/>
-                                                <Run Text="{Binding Label, Mode=OneWay}" Foreground="{StaticResource TextDimBrush}"/>
+                                                <Run Text="$" Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold"/>
+                                                <Run Text="{Binding Label, Mode=OneWay}" Foreground="{DynamicResource TextDimBrush}"/>
                                             </TextBlock>
                                             <TextBox Grid.Column="1" Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"/>
                                         </Grid>
@@ -266,7 +251,7 @@
                             <TextBlock x:Name="ResultInfo" Text="// RESULTS" Style="{StaticResource SectionLabel}" VerticalAlignment="Center" Margin="0"/>
                         </DockPanel>
                         <TextBox Grid.Row="1" x:Name="ErrorBox" IsReadOnly="True" TextWrapping="Wrap" Visibility="Collapsed"
-                                 Margin="0,0,0,6" Foreground="{StaticResource RedBrush}" BorderBrush="{StaticResource RedBrush}"
+                                 Margin="0,0,0,6" Foreground="{DynamicResource ErrorBrush}" BorderBrush="{DynamicResource ErrorBrush}"
                                  MaxHeight="170" VerticalScrollBarVisibility="Auto"/>
                         <DataGrid Grid.Row="2" x:Name="ResultGrid" AutoGenerateColumns="False" IsReadOnly="True"
                                   ClipboardCopyMode="IncludeHeader" SelectionUnit="CellOrRowHeader"
@@ -277,12 +262,12 @@
         </Grid>
 
         <!-- ============ STATUS BAR ============ -->
-        <Border Grid.Row="3" Background="#E00A0A18" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,7">
+        <Border Grid.Row="3" Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,7">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="v0.1" Foreground="{StaticResource TextDimBrush}" FontSize="11"/>
+                <TextBlock DockPanel.Dock="Right" Text="v0.1" Foreground="{DynamicResource TextDimBrush}" FontSize="11"/>
                 <Ellipse DockPanel.Dock="Left" Style="{StaticResource StatusDot}"/>
-                <TextBlock Foreground="{StaticResource TextBrush}" TextTrimming="CharacterEllipsis">
-                    <Run Text="&gt; " Foreground="{StaticResource MagentaBrush}" FontWeight="Bold"/><Run Text="{Binding Status, Mode=OneWay}"/>
+                <TextBlock Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis">
+                    <Run Text="&gt; " Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold"/><Run Text="{Binding Status, Mode=OneWay}"/>
                 </TextBlock>
             </DockPanel>
         </Border>
