@@ -1,4 +1,5 @@
 ﻿using System.Windows;
+using KqlPad.Infrastructure;
 using KqlPad.Services;
 
 namespace KqlPad;
@@ -17,6 +18,7 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        Themes.Load();
         Library.Load();
         Profiles.Load();
         base.OnStartup(e);

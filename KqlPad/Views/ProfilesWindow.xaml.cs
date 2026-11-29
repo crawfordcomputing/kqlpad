@@ -103,7 +103,7 @@ public partial class ProfilesWindow : Window
     void Show(string text, bool error)
     {
         TestResult.Text = text;
-        TestResult.Foreground = (System.Windows.Media.Brush)FindResource(error ? "RedBrush" : "GreenBrush");
+        TestResult.Foreground = (System.Windows.Media.Brush)FindResource(error ? "ErrorBrush" : "SuccessBrush");
         TestResult.Visibility = Visibility.Visible;
     }
 

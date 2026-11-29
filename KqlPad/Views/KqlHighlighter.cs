@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace KqlPad.Views;
 
-/// <summary>Very small KQL tokenizer that paints a RichTextBox in the synthwave palette.</summary>
+/// <summary>Very small KQL tokenizer that paints a RichTextBox in the current theme's syntax colours.</summary>
 public static class KqlHighlighter
 {
     static readonly string[] Keywords =
@@ -29,19 +29,25 @@ public static class KqlHighlighter
         @"|(?<ident>[A-Za-z_]\w*)",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    static Brush B(string hex) { var b = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!; b.Freeze(); return b; }
+    static Brush B(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
-    static readonly Brush Plain = B("#E4E6FF");
-    static readonly Brush KeywordBrush = B("#FEDE5D");
-    static readonly Brush FuncBrush = B("#36F9F6");
-    static readonly Brush StringBrush = B("#FF8B39");
-    static readonly Brush NumberBrush = B("#F97E72");
-    static readonly Brush PipeBrush = B("#FF7EDB");
-    static readonly Brush TableBrush = B("#72F1B8");
-    static readonly Brush CommentBrush = B("#6E76A8");
+    static Infrastructure.SyntaxColors? _for;
+    static Brush Plain = null!, KeywordBrush = null!, FuncBrush = null!, StringBrush = null!,
+        NumberBrush = null!, PipeBrush = null!, TableBrush = null!, CommentBrush = null!;
+
+    /// <summary>Rebuilds the brushes when the theme's syntax colours change.</summary>
+    static void EnsureBrushes()
+    {
+        var s = Infrastructure.Themes.Current.Syntax;
+        if (ReferenceEquals(s, _for)) return;
+        _for = s;
+        Plain = B(s.Plain); KeywordBrush = B(s.Keyword); FuncBrush = B(s.Func); StringBrush = B(s.String);
+        NumberBrush = B(s.Number); PipeBrush = B(s.Pipe); TableBrush = B(s.Table); CommentBrush = B(s.Comment);
+    }
 
     public static void Render(RichTextBox box, string text)
     {
+        EnsureBrushes();
         var paragraph = new Paragraph { Margin = new Thickness(0), LineHeight = 20, LineStackingStrategy = LineStackingStrategy.BlockLineHeight };
         var firstIdentSeen = false;
         var afterSemicolon = false;

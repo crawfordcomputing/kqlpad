@@ -31,6 +31,7 @@ public partial class MainWindow : Window
             if (e.PropertyName == nameof(MainViewModel.RenderedKql)) KqlHighlighter.Render(KqlView, Vm.RenderedKql);
         };
         KqlHighlighter.Render(KqlView, Vm.RenderedKql);
+        Themes.Changed += () => KqlHighlighter.Render(KqlView, Vm.RenderedKql);
 
         Loaded += (_, _) =>
         {
@@ -40,6 +41,18 @@ public partial class MainWindow : Window
                     "KQL Pad", MessageBoxButton.OK, MessageBoxImage.Warning);
             if (Vm.Profiles.Count == 0) Vm.Status = "Add a client (tenant + workspace) under Clients > Manage clients to run queries. Copy KQL works without one.";
         };
+    }
+
+    void Theme_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu { PlacementTarget = (UIElement)sender, Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom };
+        foreach (var t in Themes.All)
+        {
+            var item = new MenuItem { Header = t.Name, IsCheckable = true, IsChecked = t == Themes.Current };
+            item.Click += (_, _) => Themes.Apply(t);
+            menu.Items.Add(item);
+        }
+        menu.IsOpen = true;
     }
 
     // ---- helpers ---------------------------------------------------------------------------
