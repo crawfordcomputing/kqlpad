@@ -264,7 +264,7 @@
         <!-- ============ STATUS BAR ============ -->
         <Border Grid.Row="3" Background="{DynamicResource HeaderBgBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="0,1,0,0" Padding="16,7">
             <DockPanel>
-                <TextBlock DockPanel.Dock="Right" Text="v0.1" Foreground="{DynamicResource TextDimBrush}" FontSize="11"/>
+                <TextBlock DockPanel.Dock="Right" Text="v0.2" Foreground="{DynamicResource TextDimBrush}" FontSize="11"/>
                 <Ellipse DockPanel.Dock="Left" Style="{StaticResource StatusDot}"/>
                 <TextBlock Foreground="{DynamicResource TextBrush}" TextTrimming="CharacterEllipsis">
                     <Run Text="&gt; " Foreground="{DynamicResource PrimaryBrush}" FontWeight="Bold"/><Run Text="{Binding Status, Mode=OneWay}"/>
