@@ -1,11 +1,17 @@
 name: Release
 
-# Builds the self-contained single-file KqlPad.exe and attaches it to the
-# GitHub release for the tag. Push a tag like v0.3.0 to publish a new release,
-# or run the workflow by hand with an existing tag to rebuild its exe.
+# Builds the self-contained single-file KqlPad.exe and attaches it to a GitHub release.
+#
+# - Merge to main: picks the next version from the highest vX.Y.Z tag and releases it.
+#   The merged PR's labels choose the bump: release:major, release:patch, or
+#   release:skip (no release). No label (or a direct push) means a minor bump.
+# - Push a tag like v0.3.0 by hand: releases exactly that version.
+# - Run by hand with an existing tag: rebuilds that tag and replaces its exe.
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
   workflow_dispatch:
@@ -16,16 +22,97 @@ on:
 
 permissions:
   contents: write
+  pull-requests: read
+
+# One release at a time, so two quick merges can't both claim the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: windows-latest
-    env:
-      TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      ref: ${{ steps.plan.outputs.ref }}
+      release: ${{ steps.plan.outputs.release }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ env.TAG }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Decide version
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+            echo "ref=$INPUT_TAG" >> "$GITHUB_OUTPUT"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "$REF_TYPE" = "tag" ]; then
+            echo "tag=$REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "ref=$REF_NAME" >> "$GITHUB_OUTPUT"
+            echo "release=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Push to main: find the PR this commit came from and read its labels.
+          labels=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '[.[] | select(.merged_at != null) | .labels[].name] | join(" ")' || true)
+          echo "PR labels: ${labels:-<none>}"
+
+          bump=minor
+          case " $labels " in
+            *" release:skip "*)  echo "release:skip label, not releasing"; echo "release=false" >> "$GITHUB_OUTPUT"; exit 0 ;;
+            *" release:major "*) bump=major ;;
+            *" release:patch "*) bump=patch ;;
+          esac
+
+          # Skip if this commit is already tagged (e.g. someone tagged it by hand).
+          if git tag --points-at "$SHA" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Commit already has a version tag, not releasing again"
+            echo "release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          latest=$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n1 || true)
+          latest=${latest:-v0.0.0}
+          IFS=. read -r major minor patch <<< "${latest#v}"
+          case $bump in
+            major) major=$((major + 1)); minor=0; patch=0 ;;
+            minor) minor=$((minor + 1)); patch=0 ;;
+            patch) patch=$((patch + 1)) ;;
+          esac
+          next="v$major.$minor.$patch"
+          echo "Latest $latest, $bump bump -> $next"
+
+          echo "tag=$next" >> "$GITHUB_OUTPUT"
+          echo "ref=$SHA" >> "$GITHUB_OUTPUT"
+          echo "release=true" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
+    runs-on: windows-latest
+    env:
+      TAG: ${{ needs.plan.outputs.tag }}
+      REF: ${{ needs.plan.outputs.ref }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.REF }}
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -52,7 +139,11 @@ jobs:
           gh release view $env:TAG *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $env:TAG dist\KqlPad.exe --clobber
-          } else {
+          } elseif ($env:REF -eq $env:TAG) {
+            # Tag already exists (pushed by hand or given to a manual run).
             gh release create $env:TAG dist\KqlPad.exe --title "KQL Pad $env:TAG" --generate-notes --verify-tag
+          } else {
+            # New version from a merge: create the tag on the built commit.
+            gh release create $env:TAG dist\KqlPad.exe --title "KQL Pad $env:TAG" --generate-notes --target $env:REF
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

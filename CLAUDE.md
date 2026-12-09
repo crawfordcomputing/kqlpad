@@ -22,7 +22,10 @@ dotnet publish -c Release -r win-x64 --self-contained -p:PublishSingleFile=true 
 
 The publish line produces the ~66 MB `dist/KqlPad.exe` attached to GitHub releases; without `EnableCompressionInSingleFile` it comes out around 143 MB. There is no publish profile in the repo.
 
-Releases are built by `.github/workflows/release.yml`: pushing a `v*` tag runs the same publish on `windows-latest` (with `-p:Version` taken from the tag, minus the `v`) and creates the GitHub release `KQL Pad <tag>` with generated notes and `KqlPad.exe` attached. Running it manually with an existing tag rebuilds that tag and replaces the exe on its release. The exe is not code-signed. `WPF0001` (experimental Fluent theming) is suppressed in the csproj.
+Releases are built by `.github/workflows/release.yml`, which runs the same publish on `windows-latest` (with `-p:Version` taken from the tag, minus the `v`) and creates the GitHub release `KQL Pad <tag>` with generated notes and `KqlPad.exe` attached.
+- **Every push to `main` (i.e. every merged PR) is released automatically.** The next version is the highest `vX.Y.Z` tag plus a minor bump; a `release:patch` or `release:major` label on the merged PR changes the bump, and `release:skip` means no release. The workflow creates the tag itself. A commit that already has a version tag is not released again.
+- Pushing a `v*` tag by hand releases exactly that version. Running the workflow manually with an existing tag rebuilds that tag (the commit it points to, not `main`) and replaces the exe on its release.
+- The csproj `<Version>` only affects local builds; don't bump it for releases. The exe is not code-signed. `WPF0001` (experimental Fluent theming) is suppressed in the csproj.
 
 ## Architecture
 
