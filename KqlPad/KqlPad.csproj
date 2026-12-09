@@ -9,6 +9,7 @@
     <RootNamespace>KqlPad</RootNamespace>
     <AssemblyName>KqlPad</AssemblyName>
     <Version>0.2.0</Version>
+    <ApplicationIcon>app.ico</ApplicationIcon>
     <!-- Fluent / system dark-light theming is still flagged experimental in WPF -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
